@@ -1,0 +1,6 @@
+# pnpm workspace（AD-2 monorepo 单库单应用）
+# packages/* —— cesium-boundary-25d 类库；examples/* —— 最小集成示例；apps/* —— E03 工作台
+packages:
+  - packages/*
+  - examples/*
+  - apps/*

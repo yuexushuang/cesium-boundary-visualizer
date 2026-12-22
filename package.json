@@ -1,0 +1,17 @@
+{
+  "name": "cesium-boundary-visualizer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cesium 伪 2.5D 行政区划边界可视化：pnpm monorepo（类库 cesium-boundary-25d + 最小接入示例）",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter cesium-boundary-25d build && pnpm --filter minimal-integration dev",
+    "dev:workbench": "pnpm --filter cesium-boundary-25d build && pnpm --filter workbench dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm --filter cesium-boundary-25d exec tsc --noEmit"
+  }
+}

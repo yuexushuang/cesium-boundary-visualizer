@@ -1,0 +1,21 @@
+{
+  "name": "minimal-integration",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "使用指南的最小示例：工作台真实导出的配置 JSON + 九行 main.ts（十行以内），一次 create 还原江苏效果",
+  "scripts": {
+    "predev": "pnpm --filter cesium-boundary-25d build",
+    "dev": "vite",
+    "prebuild": "pnpm --filter cesium-boundary-25d build",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cesium-boundary-25d": "workspace:*",
+    "cesium": "1.148.1"
+  },
+  "devDependencies": {
+    "vite": "8.4.1"
+  }
+}

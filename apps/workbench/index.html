@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Cesium 边界效果工作台</title>
+    <!-- Cesium 样式（widgets）与静态资源走 CDN；JS 走 npm import（与集成示例既定做法一致） -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.min.css"
+      rel="stylesheet"
+    />
+    <script>
+      // Cesium static assets (Workers/Assets/ThirdParty) load from CDN; JS is imported from npm.
+      window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/';
+      // Worker fallback for sandboxed / cross-origin iframe environments (same shim as the integration demo).
+      (function () {
+        const OrigWorker = window.Worker;
+        window.Worker = function (scriptURL, options) {
+          const absUrl = new URL(String(scriptURL), window.CESIUM_BASE_URL).href;
+          try {
+            return new OrigWorker(absUrl, options);
+          } catch (err) {
+            const baseDir = absUrl.substring(0, absUrl.lastIndexOf('/') + 1);
+            const isModule = options && options.type === 'module';
+            const code = isModule
+              ? `import "${absUrl}";`
+              : `
+                const _origImport = self.importScripts;
+                self.importScripts = function(...urls) {
+                  return _origImport.apply(self, urls.map(u => {
+                    try { return new URL(u, "${baseDir}").href; } catch (e) { return u; }
+                  }));
+                };
+                importScripts("${absUrl}");
+              `;
+            const blob = new Blob([code], { type: 'application/javascript' });
+            return new OrigWorker(URL.createObjectURL(blob), options);
+          }
+        };
+        window.Worker.prototype = OrigWorker.prototype;
+      })();
+    </script>
+    <style>
+      html,
+      body,
+      #app {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      body {
+        background: #dbe7f0;
+      }
+      html.dark body {
+        background: #0c1522;
+      }
+      /* 首帧前的画布占位，避免白闪 */
+      #app::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(120% 90% at 60% 40%, #eef5fa 0%, #d8e4ef 45%, #c3d4e4 100%);
+      }
+      html.dark #app::before {
+        background: radial-gradient(120% 90% at 60% 40%, #16273c 0%, #0e1c2e 45%, #0a1424 100%);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

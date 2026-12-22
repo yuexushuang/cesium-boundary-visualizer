@@ -1,0 +1,42 @@
+# 依赖与本地缓存（体积大，可由 pnpm install 重新生成）
+node_modules/
+.pnpm-store/
+.vite/
+
+# 构建产物（可由 pnpm build 重新生成）
+dist/
+*.tsbuildinfo
+
+# 日志与临时文件
+*.log
+logs/
+.tmp/
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# 测试与检查工具的本地产物
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+
+# 本地环境变量（可能含密钥）；示例文件 .env.example 允许提交
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# 编辑器、IDE 与操作系统生成物
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI 编码工具在本机生成的技能锁文件，与项目构建、运行无关
+/skills-lock.json

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cesium-boundary-25d 文档</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/docsify@4/lib/themes/vue.css" />
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    window.$docsify = {
+      name: 'cesium-boundary-25d',
+      homepage: 'API.md',
+      loadSidebar: true,
+      // 侧边栏自动展开页面内到 h5 的标题树（类 → 构造/方法 → 具体方法）
+      subMaxLevel: 5,
+      search: 'auto',
+    };
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/docsify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docsify@4/lib/plugins/search.min.js"></script>
+
+  <script>
+    // 文档内的 #锚点自行滚动，避免被 docsify 的 hash 路由当成页面切换
+    document.addEventListener('click', (event) => {
+      const anchor = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#' || href.startsWith('#/')) return;
+
+      let raw;
+      try {
+        raw = decodeURIComponent(href.slice(1));
+      } catch {
+        raw = href.slice(1);
+      }
+
+      let target = document.getElementById(raw);
+      if (!target) {
+        // docsify 可能对标题 id 做了 URI 编码
+        target = document.getElementById(encodeURIComponent(raw))
+          || document.getElementById(encodeURIComponent(raw).toLowerCase());
+      }
+      if (!target) {
+        // 兜底：按标题文本匹配（忽略空白与标点）
+        const plain = raw.replace(/-/g, '').toLowerCase();
+        target = Array.from(document.querySelectorAll('h1, h2, h3, h4, h5')).find((heading) =>
+          heading.textContent.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '') === plain,
+        );
+      }
+
+      if (target) {
+        event.preventDefault();
+        event.stopPropagation();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, true);
+  </script>
+</body>
+</html>

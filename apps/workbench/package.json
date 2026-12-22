@@ -1,0 +1,24 @@
+{
+  "name": "workbench",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cesium 边界效果工作台：Vue 3 + Vite 全屏画布 + 玻璃 HUD，实时调参伪 2.5D 行政区划边界",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "cesium-boundary-25d": "workspace:*",
+    "cesium": "1.148.1",
+    "lucide-vue-next": "^1.0.0",
+    "vue": "3.5.47"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-vue": "6.1.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.1"
+  }
+}

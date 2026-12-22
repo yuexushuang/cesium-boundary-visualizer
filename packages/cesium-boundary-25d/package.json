@@ -1,0 +1,61 @@
+{
+  "name": "cesium-boundary-25d",
+  "version": "1.0.0",
+  "description": "Pseudo-2.5D administrative boundary renderer for CesiumJS: holed top face, stepped thick walls, occlusion clipping.",
+  "keywords": [
+    "cesium",
+    "cesiumjs",
+    "boundary",
+    "administrative-boundary",
+    "2.5d",
+    "extruded",
+    "geojson",
+    "gis",
+    "visualization"
+  ],
+  "license": "MIT",
+  "author": "yuexushuang <yuexushuang@163.com>",
+  "homepage": "https://github.com/yuexushuang/cesium-boundary-visualizer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuexushuang/cesium-boundary-visualizer.git",
+    "directory": "packages/cesium-boundary-25d"
+  },
+  "bugs": {
+    "url": "https://github.com/yuexushuang/cesium-boundary-visualizer/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/cesium-boundary-25d.js",
+  "module": "./dist/cesium-boundary-25d.js",
+  "unpkg": "./dist/cesium-boundary-25d.iife.js",
+  "jsdelivr": "./dist/cesium-boundary-25d.iife.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/cesium-boundary-25d.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build && tsc --project tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "cesium": "^1.147.0 || ^1.148.0"
+  },
+  "dependencies": {
+    "@turf/bbox": "^7.5.1",
+    "@turf/bbox-clip": "^7.5.1",
+    "@turf/buffer": "^7.5.1",
+    "@turf/difference": "^7.5.1"
+  },
+  "devDependencies": {
+    "cesium": "1.148.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  }
+}

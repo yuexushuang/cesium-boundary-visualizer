@@ -1,0 +1,17 @@
+{
+  "name": "api-type-consumer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "cesium-boundary-25d 契约类型独立消费样例：TS 严格模式编译验收（E01-REQ-16/19）；依赖写法仿 minimal-integration（workspace 链接库构建产物）",
+  "scripts": {
+    "typecheck": "pnpm --filter cesium-boundary-25d build && tsc --noEmit"
+  },
+  "dependencies": {
+    "cesium-boundary-25d": "workspace:*",
+    "cesium": "1.148.1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

@@ -1,0 +1,288 @@
+@import "tailwindcss";
+
+/* 明暗由 documentElement 的 .dark 类驱动（DESIGN.md：单一开关同刻切换 UI 与底图） */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * 品牌层增量令牌（DESIGN.md）：只覆盖 primary；zinc 中性阶直接用 Tailwind 默认。
+ * @theme inline 让工具类直接引用 var()，.dark 下的覆盖即时生效。
+ */
+@theme inline {
+  --color-primary: var(--cbv-primary);
+  --color-primary-foreground: var(--cbv-primary-foreground);
+  --font-sans: Inter, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+:root {
+  --cbv-primary: #2563eb;
+  --cbv-primary-foreground: #ffffff;
+  --cbv-primary-hover: #1d4ed8;
+  --cbv-glass-bg: rgba(255, 255, 255, 0.85);
+  --cbv-glass-border: rgba(0, 0, 0, 0.05);
+  --cbv-glass-shadow: 0 8px 30px rgb(0 0 0 / 0.08);
+  --cbv-separator: rgba(0, 0, 0, 0.05);
+  --cbv-rail: rgba(0, 0, 0, 0.05);
+  color-scheme: light;
+}
+
+.dark {
+  --cbv-primary: #60a5fa;
+  --cbv-primary-foreground: #0b1020;
+  --cbv-primary-hover: #93c5fd;
+  --cbv-glass-bg: rgba(9, 9, 11, 0.8);
+  --cbv-glass-border: rgba(255, 255, 255, 0.1);
+  --cbv-glass-shadow: 0 8px 30px rgb(0 0 0 / 0.08);
+  --cbv-separator: rgba(255, 255, 255, 0.1);
+  --cbv-rail: rgba(255, 255, 255, 0.08);
+  color-scheme: dark;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background: #dbe7f0;
+  color: #18181b;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background: #0c1522;
+  color: #f4f4f5;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 玻璃三件套（弥散柔影 + 毛玻璃模糊 + 极细边框，DESIGN.md Elevation & Depth） */
+/* ------------------------------------------------------------------------- */
+.glass-panel {
+  background-color: var(--cbv-glass-bg);
+  border: 1px solid var(--cbv-glass-border);
+  box-shadow: var(--cbv-glass-shadow);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+/* 面板内无框分隔：细线 + 内缩 */
+.glass-divide {
+  border-color: var(--cbv-separator);
+}
+
+/* 细滚动条（检查器内容区） */
+.cbv-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+}
+.dark .cbv-scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+.cbv-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.cbv-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cbv-scroll::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 9999px;
+}
+.dark .cbv-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* ------------------------------------------------------------------------- */
+/* slider-row：原生 range 精修（14px 白芯主色描边 thumb，DESIGN.md slider-thumb） */
+/* ------------------------------------------------------------------------- */
+.cbv-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.cbv-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.08);
+}
+.dark .cbv-range::-webkit-slider-runnable-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+.cbv-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--cbv-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 120ms ease-out;
+}
+.cbv-range:hover::-webkit-slider-thumb,
+.cbv-range:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+.cbv-range::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(0, 0, 0, 0.08);
+}
+.dark .cbv-range::-moz-range-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+.cbv-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--cbv-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.cbv-range:focus-visible {
+  outline: 2px solid var(--cbv-primary);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------------- */
+/* switch-row：原生 checkbox 改造（命中高度 h-8，checked 主色） */
+/* ------------------------------------------------------------------------- */
+.cbv-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #d4d4d8;
+  cursor: pointer;
+  transition: background-color 160ms ease-out;
+  outline: none;
+}
+.dark .cbv-switch {
+  background: #3f3f46;
+}
+.cbv-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  transition: transform 160ms ease-out;
+}
+.cbv-switch:checked {
+  background: var(--cbv-primary);
+}
+.cbv-switch:checked::after {
+  transform: translateX(14px);
+}
+.cbv-switch:focus-visible {
+  outline: 2px solid var(--cbv-primary);
+  outline-offset: 2px;
+}
+.cbv-switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 数值输入：键入非法值时短暂提示（EXPERIENCE.md 边界态） */
+/* ------------------------------------------------------------------------- */
+.cbv-invalid {
+  border-color: rgba(239, 68, 68, 0.5) !important;
+}
+
+/* 数值横向 scrub 时的全局指针态（并入 body 上，避免拖出控件丢失） */
+body.cbv-scrubbing {
+  cursor: ew-resize;
+  user-select: none;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 沉浸预览：HUD 整体淡出并失效（DESIGN.md immersive-preview） */
+/* ------------------------------------------------------------------------- */
+.hud-el {
+  transition: opacity 200ms ease-out;
+}
+.hud-hidden .hud-el {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Cesium 版权条挪到右下角：左缘被检查器占据，避免被面板压住（EXPERIENCE.md：不遮挡底部 credit） */
+.cesium-viewer-bottom {
+  left: auto !important;
+  right: 8px !important;
+  bottom: 2px !important;
+}
+
+/* 检查器主体高度收起动画（分区已改为静态，不再折叠） */
+.cbv-collapse {
+  transition: grid-template-rows 200ms ease-out;
+}
+
+/* Toast 出入场 */
+.cbv-toast-enter-active,
+.cbv-toast-leave-active {
+  transition: opacity 200ms ease-out, transform 200ms ease-out;
+}
+.cbv-toast-enter-from,
+.cbv-toast-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* 分段器激活 thumb 滑动 */
+.cbv-segment-thumb {
+  transition: left 160ms ease-out, width 160ms ease-out;
+}
+
+/* ------------------------------------------------------------------------- */
+/* Dialog 入场/退场（DESIGN.md：200ms ease-out，面板 scale 0.98 → 1）          */
+/* ------------------------------------------------------------------------- */
+.cbv-dialog-enter-active,
+.cbv-dialog-leave-active {
+  transition: opacity 200ms ease-out;
+}
+.cbv-dialog-enter-active .cbv-dialog-panel,
+.cbv-dialog-leave-active .cbv-dialog-panel {
+  transition: transform 200ms ease-out;
+}
+.cbv-dialog-enter-from,
+.cbv-dialog-leave-to {
+  opacity: 0;
+}
+.cbv-dialog-enter-from .cbv-dialog-panel,
+.cbv-dialog-leave-to .cbv-dialog-panel {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-el,
+  .cbv-collapse,
+  .cbv-dialog-enter-active,
+  .cbv-dialog-leave-active,
+  .cbv-dialog-enter-active .cbv-dialog-panel,
+  .cbv-dialog-leave-active .cbv-dialog-panel,
+  .cbv-toast-enter-active,
+  .cbv-toast-leave-active,
+  .cbv-range::-webkit-slider-thumb,
+  .cbv-switch,
+  .cbv-switch::after {
+    transition: none !important;
+  }
+}
