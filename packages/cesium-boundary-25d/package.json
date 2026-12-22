@@ -40,6 +40,10 @@
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "scripts": {
     "build": "vite build && tsc --project tsconfig.build.json",
     "typecheck": "tsc --noEmit"
