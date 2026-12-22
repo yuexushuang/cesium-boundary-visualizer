@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- DataV 会拒绝带 github.io Referer 的请求（403）；不发送 Referer，GitHub Pages 上也能加载区划 -->
+  <meta name="referrer" content="no-referrer" />
   <title>cesium-boundary-25d 九行接入示例（十行以内）</title>
   <!-- Cesium 样式（widgets）与静态资源走 CDN；JS 走 npm import（与演示工程同一做法） -->
   <link href="https://cdn.jsdelivr.net/npm/cesium@1.148.1/Build/Cesium/Widgets/widgets.min.css" rel="stylesheet" />

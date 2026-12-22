@@ -4,6 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <!-- DataV 会拒绝带 github.io Referer 的请求（403）；不发送 Referer，GitHub Pages 上也能加载区划 -->
+    <meta name="referrer" content="no-referrer" />
     <title>Cesium 边界效果工作台</title>
     <!-- Cesium 样式（widgets）与静态资源走 CDN；JS 走 npm import（与集成示例既定做法一致） -->
     <link
