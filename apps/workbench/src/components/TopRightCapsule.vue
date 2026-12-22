@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /**
- * 顶部右胶囊（DESIGN.md hud-capsule）：视图重置 → 明暗切换 → 全屏预览 → 导出配置。
+ * 顶部右胶囊（DESIGN.md hud-capsule）：视图重置 → 明暗切换 → 全屏预览 → 导出配置 → 返回主页。
  * 「导出配置」是全站唯一的主按钮（button-primary 胶囊形）：打开导出 Dialog（E04），
  * 导出本身纯读取当前配置，不跳页、不改配置（EXPERIENCE.md 导出 Dialog）。
+ * 「返回主页」是右端独立的图标链接，走普通页面跳转回到站点入口页。
  */
-import { Code2, Maximize, Moon, RotateCcw, Sun } from 'lucide-vue-next';
+import { Code2, House, Maximize, Moon, RotateCcw, Sun } from 'lucide-vue-next';
+import { HOME_URL } from '../lib/site-links';
 import { openExportDialog, resetView, setImmersive, state, toggleTheme } from '../state/workbench-store';
 </script>
 
@@ -49,5 +51,14 @@ import { openExportDialog, resetView, setImmersive, state, toggleTheme } from '.
       <Code2 :size="16" :stroke-width="1.75" aria-hidden="true" />
       导出配置
     </button>
+    <span class="mx-1 h-5 w-px bg-black/5 dark:bg-white/10" aria-hidden="true"></span>
+    <a
+      :href="HOME_URL"
+      class="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:text-zinc-300 dark:hover:bg-white/10"
+      title="返回主页"
+      aria-label="返回主页"
+    >
+      <House :size="16" :stroke-width="1.75" aria-hidden="true" />
+    </a>
   </div>
 </template>

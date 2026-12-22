@@ -20,15 +20,14 @@
  * 「配置 JSON」走 json 规则，「接入代码」走 ts 规则（多关键字表与 `//` 行注释）。
  * REQ-05：JSON 恰为全部效果字段，键名与顺序即注册表顺序（state.config 原样序列化）。
  *
- * 底部「使用指南」入口（E04-REQ-08）：`docs/使用指南.md` 以 `?url` 作为资产引入，
- * dev 与 build 都拿到一个真实可打开的地址（仓库无 git remote，指 GitHub 会成死链）；
+ * 底部「使用指南」入口（E04-REQ-08）：指向 GitHub Pages 在线文档的 Docsify 指南页
+ * （`lib/site-links.ts` 的 `GUIDE_URL`，hash 路由直达「使用指南」）；
  * `target="_blank" rel="noopener"` 新标签打开，不改变 Dialog 与配置状态。
  */
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import { AlertCircle, Check, Copy, Download, X } from 'lucide-vue-next';
 import { highlightCode, type HighlightKind } from '../lib/highlight';
-// 使用指南作为资产发布（?url）：dev 下是 /@fs 地址，build 后是 dist/assets 里的真实文件
-import guideUrl from '../../../../docs/使用指南.md?url';
+import { GUIDE_URL } from '../lib/site-links';
 import {
   closeExportDialog,
   exportConfigJson,
@@ -401,11 +400,11 @@ onBeforeUnmount(() => {
               </button>
               <!-- E04-REQ-08：接入文档入口（DESIGN.md export-dialog 底部按钮行：text-primary text-xs） -->
               <a
-                :href="guideUrl"
+                :href="GUIDE_URL"
                 target="_blank"
                 rel="noopener"
                 class="flex h-8 items-center rounded-lg px-1 text-xs font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
-                title="在新标签打开使用指南（docs/使用指南.md）"
+                title="在新标签打开在线使用指南"
               >
                 使用指南
               </a>
