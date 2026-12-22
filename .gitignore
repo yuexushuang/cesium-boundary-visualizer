@@ -5,6 +5,7 @@ node_modules/
 
 # 构建产物（可由 pnpm build 重新生成）
 dist/
+_site/
 *.tsbuildinfo
 
 # 日志与临时文件

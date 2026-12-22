@@ -1,0 +1,85 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时间只保留一个 Pages 部署，避免连续推送时相互覆盖
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.26.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build library
+        run: pnpm --filter cesium-boundary-25d build
+
+      - name: Build workbench
+        run: pnpm --filter workbench build
+
+      - name: Build minimal integration example
+        run: pnpm --filter minimal-integration build
+
+      - name: Assemble static site
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site/workbench _site/docs _site/examples/minimal-integration _site/examples/minimal-integration-html _site/packages/cesium-boundary-25d/dist _site/screenshots
+
+          # 门户首页与公共资源
+          cp site/index.html _site/index.html
+          cp LICENSE _site/LICENSE
+          cp screenshots/workbench.png _site/screenshots/workbench.png
+
+          # 工作台、文档与两个可运行示例
+          cp -R apps/workbench/dist/. _site/workbench/
+          cp -R docs/. _site/docs/
+          cp -R examples/minimal-integration/dist/. _site/examples/minimal-integration/
+          cp -R examples/minimal-integration-html/. _site/examples/minimal-integration-html/
+
+          # 单文件示例通过 ../../packages/... 引用 IIFE 产物，保持仓库中的相对路径
+          cp packages/cesium-boundary-25d/dist/cesium-boundary-25d.iife.js _site/packages/cesium-boundary-25d/dist/
+
+          # 上传产物跳过 Jekyll，保留下划线文件（如 Docsify 的 _sidebar.md）
+          touch _site/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

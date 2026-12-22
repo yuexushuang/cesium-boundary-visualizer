@@ -4,6 +4,14 @@
 
 ![效果预览](screenshots/workbench.png)
 
+## 在线体验（GitHub Pages）
+
+- 站点入口：<https://yuexushuang.github.io/cesium-boundary-visualizer/>
+- 配置工作台：<https://yuexushuang.github.io/cesium-boundary-visualizer/workbench/>
+- 库文档：<https://yuexushuang.github.io/cesium-boundary-visualizer/docs/>
+- 最小接入示例（ESM）：<https://yuexushuang.github.io/cesium-boundary-visualizer/examples/minimal-integration/>
+- 单文件接入示例（IIFE）：<https://yuexushuang.github.io/cesium-boundary-visualizer/examples/minimal-integration-html/>
+
 ## 特性
 
 - 输入 GeoJSON / DataV 区划边界，输出与工作台一致的 2.5D 效果
@@ -138,6 +146,20 @@ pnpm build          # 构建库、工作台和可构建示例
 | `cesium-boundary-25d.js` | ES module，`import ... from 'cesium-boundary-25d'` |
 | `cesium-boundary-25d.iife.js` | IIFE，`<script>` 引入，全局变量 `CesiumBoundary25d` |
 | `index.d.ts` | TypeScript 类型声明 |
+
+## 部署（GitHub Pages）
+
+推送到 `main`（或手动触发 `Deploy GitHub Pages` 工作流）后，[deploy-pages.yml](.github/workflows/deploy-pages.yml) 会构建库、工作台和 ESM 示例，并组装静态站点：
+
+| 站点路径 | 来源 |
+| --- | --- |
+| `/` | `site/index.html` 在线入口页 |
+| `/workbench/` | `apps/workbench/dist/` 配置工作台 |
+| `/docs/` | `docs/` 下的 Docsify 文档 |
+| `/examples/minimal-integration/` | `examples/minimal-integration/dist/` ESM 示例 |
+| `/examples/minimal-integration-html/` | 单文件示例及 `packages/cesium-boundary-25d/dist/cesium-boundary-25d.iife.js` |
+
+工作台和 ESM 示例的 Vite 配置使用相对 `base: './'`，因此产物可部署在 GitHub Pages 项目页的子路径下；文档和单文件示例按原目录结构复制。首次启用时，需要在仓库 `Settings → Pages` 将 `Source` 设为 `GitHub Actions`。
 
 ## 文档
 

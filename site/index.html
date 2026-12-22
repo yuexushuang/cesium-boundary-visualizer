@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071221" />
+  <meta name="description" content="cesium-boundary-25d：CesiumJS 行政区划伪 2.5D 边界可视化。在线打开配置工作台、API 文档与接入示例。" />
+  <title>cesium-boundary-25d · 在线演示与文档</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #071221;
+      --text: #eef6ff;
+      --muted: #9fb3cc;
+      --line: rgba(148, 197, 255, 0.16);
+      --cyan: #5ad7ff;
+      --blue: #6b8dff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.6;
+      background:
+        radial-gradient(900px 500px at 8% -5%, rgba(49, 130, 255, 0.22), transparent 65%),
+        radial-gradient(760px 480px at 95% 12%, rgba(111, 90, 255, 0.17), transparent 70%),
+        linear-gradient(180deg, #071221 0%, #081628 50%, #060f1c 100%);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 淡网格作为背景，不参与交互 */
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 72%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent 72%);
+      pointer-events: none;
+      content: "";
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(1160px, calc(100% - 48px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      padding: 26px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .logo {
+      position: relative;
+      flex: none;
+      width: 38px;
+      height: 38px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: linear-gradient(140deg, var(--cyan), var(--blue) 58%, #5650d9);
+      box-shadow: 0 8px 24px rgba(72, 139, 255, 0.35);
+    }
+
+    /* 三条错位亮线，像被抬升的边界层 */
+    .logo::before,
+    .logo::after {
+      position: absolute;
+      width: 24px;
+      height: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.88);
+      border-radius: 3px;
+      content: "";
+      transform: skewX(-24deg) rotate(-12deg);
+    }
+
+    .logo::before {
+      top: 9px;
+      left: 9px;
+    }
+
+    .logo::after {
+      top: 18px;
+      left: 5px;
+      opacity: 0.55;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+    }
+
+    .nav a {
+      padding: 7px 13px;
+      color: var(--muted);
+      border-radius: 999px;
+      transition: color 0.2s ease, background 0.2s ease;
+    }
+
+    .nav a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav a.nav-github {
+      margin-left: 6px;
+      color: var(--text);
+      border: 1px solid var(--line);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 56px;
+      padding: 42px 0 74px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(90, 215, 255, 0.08);
+      border: 1px solid rgba(90, 215, 255, 0.28);
+      border-radius: 999px;
+    }
+
+    .eyebrow::before {
+      width: 6px;
+      height: 6px;
+      background: var(--cyan);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--cyan);
+      content: "";
+    }
+
+    h1 {
+      margin: 22px 0 20px;
+      font-size: clamp(38px, 5vw, 66px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.035em;
+    }
+
+    .grad {
+      color: transparent;
+      background: linear-gradient(100deg, #8ee9ff 0%, #7ba6ff 48%, #c5a6ff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    .lead {
+      max-width: 560px;
+      margin: 0 0 30px;
+      color: #b9cbe2;
+      font-size: 17px;
+      line-height: 1.85;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 12px;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      color: #041322;
+      background: linear-gradient(135deg, #62d8ff, #758dff);
+      box-shadow: 0 14px 32px rgba(81, 151, 255, 0.26);
+    }
+
+    .btn-secondary {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(148, 197, 255, 0.32);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 26px;
+    }
+
+    .tag {
+      padding: 5px 11px;
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(6, 16, 30, 0.45);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+    }
+
+    .preview {
+      position: relative;
+    }
+
+    .preview::before {
+      position: absolute;
+      inset: 14% 8% -3%;
+      z-index: -1;
+      background: radial-gradient(closest-side, rgba(73, 155, 255, 0.42), transparent);
+      filter: blur(30px);
+      content: "";
+    }
+
+    .frame {
+      overflow: hidden;
+      background: #0c1b2f;
+      border: 1px solid rgba(142, 203, 255, 0.24);
+      border-radius: 18px;
+      box-shadow: 0 30px 80px rgba(1, 8, 20, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .frame-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: linear-gradient(#132a47, #0e2139);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .frame-bar i {
+      display: block;
+      width: 9px;
+      height: 9px;
+      background: #ff7a7a;
+      border-radius: 50%;
+    }
+
+    .frame-bar i:nth-child(2) {
+      background: #ffc66b;
+    }
+
+    .frame-bar i:nth-child(3) {
+      background: #6fe3b4;
+    }
+
+    .frame-bar span {
+      margin-left: 8px;
+      color: #91abc9;
+      font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .caption {
+      margin: 14px 0 0;
+      color: #86a0bd;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .section {
+      padding: 18px 0 66px;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 3vw, 34px);
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      --accent: var(--cyan);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 214px;
+      padding: 24px 24px 22px;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(20, 42, 72, 0.82), rgba(10, 23, 42, 0.76));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .card::before {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 2px;
+      background: var(--accent);
+      opacity: 0.85;
+      content: "";
+    }
+
+    .card::after {
+      position: absolute;
+      top: -80px;
+      right: -70px;
+      width: 170px;
+      height: 170px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0.16;
+      filter: blur(60px);
+      pointer-events: none;
+      content: "";
+    }
+
+    .card:hover {
+      background: linear-gradient(155deg, rgba(24, 50, 86, 0.9), rgba(11, 26, 48, 0.86));
+      border-color: rgba(148, 197, 255, 0.34);
+      transform: translateY(-3px);
+    }
+
+    .card-docs {
+      --accent: #b399ff;
+    }
+
+    .card-esm {
+      --accent: #7ee2b8;
+    }
+
+    .card-iife {
+      --accent: #ffbe6b;
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 11px;
+    }
+
+    .card-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .card-kind {
+      color: var(--accent);
+      font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      letter-spacing: 0.06em;
+      opacity: 0.9;
+    }
+
+    .card h3, .card p, .card-link {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .card-link {
+      margin-top: auto;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card-link span {
+      display: inline-block;
+      margin-left: 3px;
+      transition: transform 0.2s ease;
+    }
+
+    .card:hover .card-link span {
+      transform: translateX(4px);
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding: 22px 0 34px;
+      color: #839ab6;
+      font-size: 13px;
+      border-top: 1px solid var(--line);
+    }
+
+    footer .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 920px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 38px;
+        padding: 26px 0 56px;
+      }
+
+      .lead {
+        max-width: 640px;
+      }
+
+      .preview {
+        max-width: 720px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        width: calc(100% - 32px);
+      }
+
+      .topbar {
+        padding: 20px 0;
+      }
+
+      .nav a {
+        padding: 6px 9px;
+        font-size: 13px;
+      }
+
+      .nav a.nav-github {
+        margin-left: 0;
+      }
+
+      .hero {
+        padding: 18px 0 46px;
+      }
+
+      h1 {
+        margin-top: 18px;
+        font-size: clamp(34px, 10vw, 46px);
+      }
+
+      .lead {
+        font-size: 15px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .card {
+        min-height: 198px;
+        padding: 22px 20px 20px;
+      }
+
+      .section {
+        padding-bottom: 48px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .btn, .card, .card-link span {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="cesium-boundary-25d 首页">
+        <span class="logo" aria-hidden="true"></span>
+        <span>cesium-boundary-25d</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#entries">在线入口</a>
+        <a href="./docs/">文档</a>
+        <a class="nav-github" href="https://github.com/yuexushuang/cesium-boundary-visualizer" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="eyebrow">CesiumJS · 2.5D Boundary</span>
+          <h1>把行政区划边界，<br /><span class="grad">抬升成 2.5D 地景</span></h1>
+          <p class="lead">
+            在 Cesium 场景中绘制抬升顶面、阶梯墙体、底面与轮廓线，并叠加影像裁剪、边界扫光、内部扫光与内外遮罩。在线即可调参、预览并导出配置。
+          </p>
+          <div class="actions">
+            <a class="btn btn-primary" href="./workbench/">打开配置工作台 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="./examples/minimal-integration/">查看最小接入示例</a>
+          </div>
+          <div class="tags" aria-label="项目特性">
+            <span class="tag">Vue 3 + Vite 工作台</span>
+            <span class="tag">含洞与飞地 MultiPolygon</span>
+            <span class="tag">DataV / GeoJSON 数据源</span>
+            <span class="tag">MIT License</span>
+          </div>
+        </div>
+
+        <figure class="preview" style="margin: 0;">
+          <div class="frame">
+            <div class="frame-bar" aria-hidden="true">
+              <i></i><i></i><i></i>
+              <span>workbench · 江苏省边界效果</span>
+            </div>
+            <img src="./screenshots/workbench.png" width="1440" height="900" alt="Cesium 边界效果工作台：左侧为参数面板，右侧为江苏 2.5D 边界效果预览" />
+          </div>
+          <figcaption class="caption">配置工作台界面预览</figcaption>
+        </figure>
+      </section>
+
+      <section class="section" id="entries" aria-labelledby="entries-title">
+        <div class="section-head">
+          <h2 id="entries-title">在线入口</h2>
+          <p>以下页面均由 GitHub Actions 从 main 分支自动构建并部署到 GitHub Pages。</p>
+        </div>
+
+        <div class="cards">
+          <a class="card" href="./workbench/">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              </span>
+              <span class="card-kind">APP · /workbench/</span>
+            </div>
+            <h3>配置工作台</h3>
+            <p>切换行政区划、实时调节抬升高度、墙体、扫光与遮罩参数，并导出效果配置 JSON。</p>
+            <span class="card-link">打开工作台 <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="card card-docs" href="./docs/">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </span>
+              <span class="card-kind">DOCS · /docs/</span>
+            </div>
+            <h3>库文档</h3>
+            <p>在线浏览 API 参考、类型定义、效果配置字段与安装使用指南，顶部目录可快速跳转。</p>
+            <span class="card-link">阅读文档 <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="card card-esm" href="./examples/minimal-integration/">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+              <span class="card-kind">ESM · /examples/minimal-integration/</span>
+            </div>
+            <h3>最小接入示例（ESM）</h3>
+            <p>通过 npm 依赖引入库，九行核心代码加载江苏区划并还原工作台调好的效果。</p>
+            <span class="card-link">打开 ESM 示例 <span aria-hidden="true">→</span></span>
+          </a>
+
+          <a class="card card-iife" href="./examples/minimal-integration-html/">
+            <div class="card-top">
+              <span class="card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="10 13 8 15 10 17"/><polyline points="14 13 16 15 14 17"/></svg>
+              </span>
+              <span class="card-kind">IIFE · /examples/minimal-integration-html/</span>
+            </div>
+            <h3>单文件接入示例</h3>
+            <p>无需构建工具，直接用 &lt;script&gt; 引入 Cesium 与 IIFE 构建产物，打开 HTML 即可预览。</p>
+            <span class="card-link">打开单文件示例 <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>cesium-boundary-25d · MIT License</span>
+      <div class="footer-links">
+        <a href="./LICENSE">查看许可证</a>
+        <a href="https://github.com/yuexushuang/cesium-boundary-visualizer" target="_blank" rel="noopener noreferrer">源码仓库 ↗</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
