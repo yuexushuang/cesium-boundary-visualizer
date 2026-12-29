@@ -16,6 +16,32 @@ import { createOutlineMaterial, createInnerSweepMaterial, createSolidBoundaryCol
 // ---------------------------------------------------------------------------
 // 渲染内部常量（contract.yaml rendererInternalConstants 钉死；不入 schema，两处实现不得各自升格）
 // ---------------------------------------------------------------------------
+
+/**
+ * 兼容 CesiumJS 1.67 及以下版本的颜色解析工具。
+ * CesiumJS 1.67 不支持 8 位 16 进制颜色（#RRGGBBAA，如 '#5CA9F2FF'），此处进行手动解析。
+ */
+function colorFromCssColorString(colorString: string): Cesium.Color {
+  if (colorString.startsWith('#')) {
+    if (colorString.length === 9) {
+      // #RRGGBBAA
+      const r = parseInt(colorString.substring(1, 3), 16) / 255;
+      const g = parseInt(colorString.substring(3, 5), 16) / 255;
+      const b = parseInt(colorString.substring(5, 7), 16) / 255;
+      const a = parseInt(colorString.substring(7, 9), 16) / 255;
+      return new Cesium.Color(r, g, b, a);
+    } else if (colorString.length === 5) {
+      // #RGBA
+      const r = parseInt(colorString.charAt(1) + colorString.charAt(1), 16) / 255;
+      const g = parseInt(colorString.charAt(2) + colorString.charAt(2), 16) / 255;
+      const b = parseInt(colorString.charAt(3) + colorString.charAt(3), 16) / 255;
+      const a = parseInt(colorString.charAt(4) + colorString.charAt(4), 16) / 255;
+      return new Cesium.Color(r, g, b, a);
+    }
+  }
+  return Cesium.Color.fromCssColorString(colorString);
+}
+
 /** 经纬偏移比（原型 lonShift = latShift * 0.22） */
 const LON_LAT_SHIFT_RATIO = 0.22;
 /** 顶面高度补偿（+20m） */
@@ -361,17 +387,17 @@ export class BoundaryRenderer {
       if (sweepChanged) this.syncSweepListener(config.sweepEnabled || config.innerSweepEnabled);
       return;
     }
-    const topColor = Cesium.Color.fromCssColorString(config.topColor);
+    const topColor = colorFromCssColorString(config.topColor);
     this._materials.top.uniforms.u_color = topColor;
-    this._materials.wall.uniforms.u_color = Cesium.Color.fromCssColorString(config.wallColor);
-    this._materials.bottom.uniforms.color = Cesium.Color.fromCssColorString(config.bottomColor);
-    this._materials.topOutline.uniforms.color = Cesium.Color.fromCssColorString(config.topOutlineColor);
+    this._materials.wall.uniforms.u_color = colorFromCssColorString(config.wallColor);
+    this._materials.bottom.uniforms.color = colorFromCssColorString(config.bottomColor);
+    this._materials.topOutline.uniforms.color = colorFromCssColorString(config.topOutlineColor);
     // 底面外露边线颜色：独立配置项（2026-12-15 由 topColor.withAlpha(0.65) 内部规则升格）
-    this._materials.bottomEdge.uniforms.color = Cesium.Color.fromCssColorString(config.bottomOutlineColor);
+    this._materials.bottomEdge.uniforms.color = colorFromCssColorString(config.bottomOutlineColor);
     // 内部遮罩面：显隐 + 颜色（innerMaskColor / showInnerMask 均为材质级）
     this._materials.innerMask.uniforms.color = this.innerMaskFaceColor(config);
     // 外部遮罩面：颜色（outerMaskColor 材质级；几何是否生成由 showOuterMask 几何级决定）
-    this._materials.outerMask.uniforms.color = Cesium.Color.fromCssColorString(config.outerMaskColor);
+    this._materials.outerMask.uniforms.color = colorFromCssColorString(config.outerMaskColor);
 
     if (rebuildTopOutline) {
       // 宽度烧进 PolylineGeometry：仅移除并重建顶轮廓层（缓存外环、无 turf，毫秒级）；
@@ -472,8 +498,8 @@ export class BoundaryRenderer {
    */
   private innerMaskFaceColor(config: EffectConfig): Cesium.Color {
     return config.showInnerMask
-      ? Cesium.Color.fromCssColorString(config.innerMaskColor)
-      : Cesium.Color.fromCssColorString('#00000000');
+      ? colorFromCssColorString(config.innerMaskColor)
+      : colorFromCssColorString('#00000000');
   }
 
   /**
@@ -510,12 +536,12 @@ export class BoundaryRenderer {
   private syncSweepState(config: EffectConfig): void {
     if (this._materials === null) return;
     const boundaryUniforms = this._materials.top.uniforms;
-    boundaryUniforms.u_sweepColor = Cesium.Color.fromCssColorString(config.sweepColor);
+    boundaryUniforms.u_sweepColor = colorFromCssColorString(config.sweepColor);
     boundaryUniforms.u_sweepPhase = this._sweepPhase;
     boundaryUniforms.u_sweepEnabled = config.sweepEnabled ? 1 : 0;
 
     const innerUniforms = this._materials.innerSweep.uniforms;
-    innerUniforms.u_sweepColor = Cesium.Color.fromCssColorString(config.innerSweepColor);
+    innerUniforms.u_sweepColor = colorFromCssColorString(config.innerSweepColor);
     innerUniforms.u_sweepPhase = this._innerSweepPhase;
     innerUniforms.u_sweepEnabled = config.innerSweepEnabled ? 1 : 0;
     // 内部扫光边线（细亮线）宽度倍率（2026-12-15）：材质级即时生效，无需重建
@@ -652,7 +678,7 @@ export class BoundaryRenderer {
     const baseFeature = geo.normalizedBoundaryToFeature(boundary);
     this._baseFeature = baseFeature;
 
-    const topColor = Cesium.Color.fromCssColorString(config.topColor);
+    const topColor = colorFromCssColorString(config.topColor);
     const topZ = config.liftHeightMeters + TOP_HEIGHT_COMPENSATION_M;
     // 底面外露边线缓存复位（本次渲染会重新登记；无底面时保持为空）
     this._bottomOutlinePrimitives = [];
@@ -667,16 +693,16 @@ export class BoundaryRenderer {
     //    统一回写（首个渲染帧前必已就位），墙保持创建默认 gate=0 → 位精确基色（观感零漂移）。
     this._materials = {
       top: createSolidBoundaryColorMaterial(topColor),
-      wall: createSolidBoundaryColorMaterial(Cesium.Color.fromCssColorString(config.wallColor)),
-      bottom: createOutlineMaterial(Cesium.Color.fromCssColorString(config.bottomColor)),
-      topOutline: createOutlineMaterial(Cesium.Color.fromCssColorString(config.topOutlineColor)),
+      wall: createSolidBoundaryColorMaterial(colorFromCssColorString(config.wallColor)),
+      bottom: createOutlineMaterial(colorFromCssColorString(config.bottomColor)),
+      topOutline: createOutlineMaterial(colorFromCssColorString(config.topOutlineColor)),
       // 底面外露边线色：独立配置项 bottomOutlineColor（默认沿用原 topColor 65% 透明度的观感）
-      bottomEdge: createOutlineMaterial(Cesium.Color.fromCssColorString(config.bottomOutlineColor)),
+      bottomEdge: createOutlineMaterial(colorFromCssColorString(config.bottomOutlineColor)),
       // 区域内部扫光（InnerSweep）：基色全透明，只画移动亮带；相位存实例，重建不重置
       innerSweep: createInnerSweepMaterial(
-        Cesium.Color.fromCssColorString(config.innerSweepColor),
+        colorFromCssColorString(config.innerSweepColor),
         {
-          sweepColor: Cesium.Color.fromCssColorString(config.innerSweepColor),
+          sweepColor: colorFromCssColorString(config.innerSweepColor),
           sweepPhase: this._innerSweepPhase,
           sweepEnabled: config.innerSweepEnabled ? 1 : 0,
         },
@@ -685,7 +711,7 @@ export class BoundaryRenderer {
       // 内部遮罩面：showInnerMask 关时全透明（面常驻但不可见），开时取 innerMaskColor
       innerMask: createOutlineMaterial(this.innerMaskFaceColor(config)),
       // 外部遮罩面：颜色由 outerMaskColor 控制；遮罩几何仅在 showOuterMask 开时生成
-      outerMask: createOutlineMaterial(Cesium.Color.fromCssColorString(config.outerMaskColor)),
+      outerMask: createOutlineMaterial(colorFromCssColorString(config.outerMaskColor)),
     };
     // 材质（重）建后回写顶面扫光状态：相位存实例，重建不重置（REQ-07 扫光重建后存活）
     this.syncSweepState(config);
@@ -811,7 +837,7 @@ export class BoundaryRenderer {
     const geometry = new Cesium.PolygonGeometry({
       polygonHierarchy: new Cesium.PolygonHierarchy(this.ringToCartesians(outerCoords, height), holes),
       height,
-      vertexFormat: Cesium.MaterialAppearance.MaterialSupport.ALL.vertexFormat,
+      vertexFormat: Cesium.VertexFormat.ALL,
     });
     return new Cesium.Primitive({
       geometryInstances: new Cesium.GeometryInstance({ geometry }),

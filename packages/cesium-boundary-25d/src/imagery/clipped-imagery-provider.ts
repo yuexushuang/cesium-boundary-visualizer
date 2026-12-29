@@ -34,6 +34,19 @@ const IMAGERY_MAXIMUM_LEVEL = 18;
 /** Web Mercator 纬度极限（弧度，±85.0511287798066°） */
 const WEB_MERCATOR_MAX_LAT_RAD = 1.4844222297453322;
 
+/**
+ * requestImage 的返回类型（含 undefined）。
+ * 经 ReturnType 从当前安装的 Cesium 类型推导：Cesium 1.67 的类型包没有 ImageryTypes 别名，
+ * 新版 Cesium 则是 Promise<ImageryTypes> | undefined，两者都能对齐。
+ */
+type RequestImageResult = ReturnType<Cesium.UrlTemplateImageryProvider['requestImage']>;
+
+/**
+ * requestImage 第 4 个参数（Request）的类型。
+ * Cesium 1.67 的类型包没有导出 Cesium.Request，这里从方法签名直接推导，兼顾新旧版本。
+ */
+type RequestImageRequest = Parameters<Cesium.UrlTemplateImageryProvider['requestImage']>[3];
+
 /** 1×1 空瓦片画布（区域外瓦片复用同一实例；延迟创建，避免模块 import 时的 DOM 副作用） */
 let emptyTileCanvas: HTMLCanvasElement | null = null;
 function getEmptyTileCanvas(): HTMLCanvasElement {
@@ -112,8 +125,8 @@ export function createClippedImageryProvider(feature: BoundaryFeature): Cesium.U
     x: number,
     y: number,
     level: number,
-    request?: Cesium.Request,
-  ): Promise<Cesium.ImageryTypes> | undefined => {
+    request?: RequestImageRequest,
+  ): RequestImageResult => {
     const rect = provider.tilingScheme.tileXYToRectangle(x, y, level);
     const wDeg = Cesium.Math.toDegrees(rect.west);
     const sDeg = Cesium.Math.toDegrees(rect.south);

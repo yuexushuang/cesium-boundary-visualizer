@@ -1,0 +1,19 @@
+# 更新日志
+
+本项目的所有显著更改都将记录在此文件中。
+
+本文件的格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
+并且本项目遵循 [语义化版本 (Semantic Versioning)](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
+
+## [1.0.1] - 2026-12-29
+
+### 新增
+- 在 `examples/minimal-integration-html/index_cesium_1.67.html` 中创建了针对 CesiumJS 1.67 的最小集成示例。
+
+### 变更
+- 扩展了 `cesium-boundary-25d` 的 `peerDependencies`，以支持 CesiumJS `>= 1.67.0`。
+
+### 修复
+- **兼容性**：添加了 `colorFromCssColorString` 工具函数，用于处理 Cesium 1.67 原生 `fromCssColorString` 不支持的 8 位十六进制颜色（#RRGGBBAA）。
+- **类型定义**：优化了 `clipped-imagery-provider.ts` 中的类型定义，确保同时兼容旧版和现代版 Cesium 的 `requestImage` 方法签名。
+- **渲染方案**：更新了 `boundary-renderer.ts` 中的 `vertexFormat` 赋值，使用 `Cesium.VertexFormat.ALL` 以获得更好的旧版本 Cesium 向后兼容性。

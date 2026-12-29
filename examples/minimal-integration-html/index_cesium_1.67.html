@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <!-- DataV 会拒绝带 github.io Referer 的请求（403）；不发送 Referer，GitHub Pages 上也能加载区划 -->
+  <meta name="referrer" content="no-referrer" />
+  <title>cesium-boundary-25d 单文件接入示例</title>
+  <link href="https://cdn.jsdelivr.net/npm/cesium@1.67/Build/Cesium/Widgets/widgets.min.css" rel="stylesheet" />
+  <script>
+    window.CESIUM_BASE_URL = 'https://cdn.jsdelivr.net/npm/cesium@1.67/Build/Cesium/';
+  </script>
+  <style>
+    html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    .title { position: absolute; top: 16px; left: 16px; z-index: 1; margin: 0; color: #fff; font: 600 18px/1.4 sans-serif; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  </style>
+</head>
+<body>
+  <h1 class="title">cesium-boundary-25d 单文件接入示例</h1>
+  <div id="cesiumContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/cesium@1.67/Build/Cesium/Cesium.js"></script>
+  <script src="../../packages/cesium-boundary-25d/dist/cesium-boundary-25d.iife.js"></script>
+  <script>
+
+    Cesium.Ion.defaultAccessToken = '';
+
+    // 数据源 A：DataV 行政区划（默认）
+    const source = new CesiumBoundary25d.DataVSource();
+    const adcode = '320000';
+
+    // 数据源 B：自定义 GeoJSON（切换时注释上面两行，取消下面整段注释）
+    // const customGeoJson = {
+    //   type: 'Feature',
+    //   properties: { adcode: '990001', name: '自定义边界示例' },
+    //   geometry: {
+    //     type: 'Polygon',
+    //     coordinates: [
+    //       [[118.70, 32.00], [119.30, 32.00], [119.30, 32.45], [118.70, 32.45], [118.70, 32.00]],
+    //       [[118.90, 32.12], [118.90, 32.30], [119.10, 32.30], [119.10, 32.12], [118.90, 32.12]],
+    //     ],
+    //   },
+    // };
+    // // 数据为 GCJ-02 时 gcj02 改为 true
+    // const source = CesiumBoundary25d.GeoJsonSource.fromGeoJson(customGeoJson, { adcode: '990001', gcj02: false });
+    // const adcode = '990001';
+
+    (async () => {
+      const viewer = new Cesium.Viewer('cesiumContainer',{
+        baseLayerPicker: false,
+        imageryProvider: new Cesium.UrlTemplateImageryProvider({
+          url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}/',
+        }),
+      });
+      const renderer = new CesiumBoundary25d.BoundaryRenderer(viewer.scene);
+      const boundary = await source.load(adcode);
+      renderer.create(boundary);
+
+      viewer.camera.setView({
+        // 江苏省包围盒中心（119.1695, 32.9405），正俯视
+        destination: Cesium.Cartesian3.fromDegrees(119.1695, 32.9405, 1200000),
+        orientation: { heading: 0, pitch: Cesium.Math.toRadians(-90), roll: 0 },
+      });
+    })();
+  </script>
+</body>
+</html>
