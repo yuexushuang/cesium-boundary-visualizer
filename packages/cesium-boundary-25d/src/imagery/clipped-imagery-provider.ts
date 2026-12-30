@@ -17,7 +17,7 @@
  */
 import bbox from '@turf/bbox';
 import bboxClip from '@turf/bbox-clip';
-import * as Cesium from 'cesium';
+import * as Cesium from '../cesium';
 import type { BoundaryFeature, GeoPolygon } from '../geometry';
 
 /**

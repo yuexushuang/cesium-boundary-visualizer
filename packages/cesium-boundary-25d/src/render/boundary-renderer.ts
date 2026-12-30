@@ -1,4 +1,4 @@
-import * as Cesium from 'cesium';
+import * as Cesium from '../cesium';
 import {
   CbvError,
   DEFAULT_EFFECT_CONFIG,

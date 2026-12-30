@@ -5,6 +5,11 @@
 本文件的格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 并且本项目遵循 [语义化版本 (Semantic Versioning)](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.0.2] - 2026-12-30
+
+### 修复
+- **兼容性**：新增 `src/cesium.ts` 运行时命名空间，优先复用宿主全局的 `Cesium`（回退到打包导入），避免宿主打包器内联第二份 Cesium 实例时，其 `ContextLimits` 未初始化（值为 0）而抛出 `Vertex texture fetch support is required` 的错误。
+
 ## [1.0.1] - 2026-12-29
 
 ### 新增

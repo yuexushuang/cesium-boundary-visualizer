@@ -1,4 +1,4 @@
-import * as Cesium from 'cesium';
+import * as Cesium from '../cesium';
 
 /**
  * 扫光带 GLSL 片段（边界扫光 / 内部扫光共用；st 域渲染内部常量，AD-10 防漂移）：
