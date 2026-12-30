@@ -105,6 +105,19 @@ renderer.destroy();
 
 加载顺序必须是 **Cesium → cesium-boundary-25d.iife.js → 业务代码**。库的全部导出挂在全局变量 `CesiumBoundary25d` 上。Cesium 的 Workers / Assets 仍从 `CESIUM_BASE_URL` 加载。
 
+## 常见问题
+
+### 1. 报错：Vertex texture fetch support is required...
+
+**现象**：在 Cesium 1.67 等旧版本中，加载边界时控制台抛出 `Uncaught RuntimeError: Vertex texture fetch support is required to render primitives with per-instance attributes...`。
+
+**原因**：页面中存在 **双份 Cesium 实例**。常见于“混合引入”场景：项目通过 `<script>` 标签引入了全局 Cesium，但在打包（Webpack/Vite）时又将 `cesium-boundary-25d` 依赖的 `cesium` 模块打包了一份。库内部读到的全局变量 `ContextLimits` 来自未初始化的副本（值为 0），导致自检失败。
+
+**解决方法**：确保项目中只保留一份 Cesium 实例。
+- **方案 A**：库也改用 IIFE 版通过 `<script>` 引入（见上文），不参与 npm 打包。
+- **方案 B（推荐）**：在宿主项目的打包配置中将 `cesium` 设为外部依赖（External），禁止重复打包。
+  - **Webpack**: 在 `webpack.config.js` 中添加 `externals: { cesium: 'Cesium' }`。
+  - **Vite**: 在 `vite.config.js` 的 `build.rollupOptions.external` 中加入 `'cesium'`，
 ## 文档
 
 - [API 参考](https://github.com/yuexushuang/cesium-boundary-visualizer/blob/main/docs/API.md)
