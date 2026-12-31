@@ -1,6 +1,6 @@
 {
   "name": "cesium-boundary-25d",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Pseudo-2.5D administrative boundary renderer for CesiumJS: holed top face, stepped thick walls, occlusion clipping.",
   "keywords": [
     "cesium",

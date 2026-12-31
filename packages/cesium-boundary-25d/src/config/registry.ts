@@ -103,6 +103,7 @@ export const EFFECT_FIELD_REGISTRY = {
   innerSweepLineWidth: { type: 'number', default: 1, min: 0.25, max: 5, step: 0.25, unit: '×', label: '内部扫光边线宽度', rebuild: 'material' },
   innerSweepSpeedMultiplier: { type: 'number', default: 1, min: 0.1, max: 20, step: 0.1, unit: '×', label: '内部扫光速度', rebuild: 'material' },
   innerSweepPlaying: { type: 'boolean', default: true, label: '内部扫光播放态', rebuild: 'material' },
+  clampToGround: { type: 'boolean', default: false, label: '贴地表达', rebuild: 'geometry' },
 } as const satisfies Record<string, EffectFieldDef>;
 
 /** 由字段定义映射出配置值类型（EffectConfig 与注册表互锁的机制本体） */

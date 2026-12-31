@@ -5,6 +5,14 @@
 本文件的格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
 并且本项目遵循 [语义化版本 (Semantic Versioning)](https://semver.org/lang/zh-CN/spec/v2.0.0.html)。
 
+## [1.0.3] - 2026-12-31
+
+### 新增
+- **贴地配置**：在效果配置中新增 `clampToGround` 字段（默认 `false`）。当场景中加载有地形时，开启该项可使绘制的边界效果（包含顶面、伪墙体、底面及其轮廓线）都紧贴地面表达。
+
+### 修复
+- **贴地图元报错**：修复了开启贴地模式时，因 `GroundPolylinePrimitive` 错误使用普通 `PolylineGeometry` 导致 `width` 属性为 `undefined` 的渲染报错问题；现已正确使用 `GroundPolylineGeometry` 进行构建。
+
 ## [1.0.2] - 2026-12-30
 
 ### 修复

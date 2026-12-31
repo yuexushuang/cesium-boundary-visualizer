@@ -31,6 +31,9 @@ export type PolylineMaterialAppearance = CesiumTypes.PolylineMaterialAppearance;
 export type UrlTemplateImageryProvider = CesiumTypes.UrlTemplateImageryProvider;
 export type ImageryLayer = CesiumTypes.ImageryLayer;
 export type Scene = CesiumTypes.Scene;
+export type GroundPrimitive = CesiumTypes.GroundPrimitive;
+export type GroundPolylinePrimitive = CesiumTypes.GroundPolylinePrimitive;
+export type GroundPolylineGeometry = CesiumTypes.GroundPolylineGeometry;
 
 // 值：全部取自上面解析出的命名空间，确保图元 / 材质与 scene 同源
 // （新增 Cesium 值用法时需在此登记）
@@ -41,6 +44,9 @@ export const PolygonHierarchy = Cesium.PolygonHierarchy;
 export const PolygonGeometry = Cesium.PolygonGeometry;
 export const VertexFormat = Cesium.VertexFormat;
 export const Primitive = Cesium.Primitive;
+export const GroundPrimitive = Cesium.GroundPrimitive;
+export const GroundPolylinePrimitive = Cesium.GroundPolylinePrimitive;
+export const GroundPolylineGeometry = Cesium.GroundPolylineGeometry;
 export const GeometryInstance = Cesium.GeometryInstance;
 export const MaterialAppearance = Cesium.MaterialAppearance;
 export const PolylineGeometry = Cesium.PolylineGeometry;

@@ -126,6 +126,9 @@ interface SharedMaterials {
   outerMask: Cesium.Material;
 }
 
+/** 渲染层图元联合类型（支持贴地与非贴地） */
+type AnyPrimitive = Cesium.Primitive | Cesium.GroundPrimitive | Cesium.GroundPolylinePrimitive;
+
 /**
  * 伪 2.5D 边界渲染器（REQ-05：对外渲染操作仅 create / destroy / updateParams 三操作；
  * 另有视图层操作 setLayerVisible：只切图元 show，不重建几何、不改配置，2026-12-14 新增）。
@@ -149,7 +152,7 @@ interface SharedMaterials {
 export class BoundaryRenderer {
   private readonly _scene: Cesium.Scene;
   /** 本渲染器创建的全部图元（destroy / 重建时逐一移除，宿主无需感知） */
-  private readonly _primitives: Cesium.Primitive[] = [];
+  private readonly _primitives: AnyPrimitive[] = [];
   private _state: RendererState = 'idle';
   private _boundary: NormalizedBoundary | null = null;
   private _config: EffectConfig | null = null;
@@ -158,9 +161,9 @@ export class BoundaryRenderer {
   /** 原始面 Feature 缓存（顶轮廓定点重建复用，零 turf） */
   private _baseFeature: geo.BoundaryFeature | null = null;
   /** 顶轮廓 Polyline 图元引用（topOutlineWidthPixels 材质级仅重建该层） */
-  private _topOutlinePrimitives: Cesium.Primitive[] = [];
+  private _topOutlinePrimitives: AnyPrimitive[] = [];
   /** 底面外露边线 Polyline 图元引用（bottomOutlineWidthPixels 材质级仅重建该层） */
-  private _bottomOutlinePrimitives: Cesium.Primitive[] = [];
+  private _bottomOutlinePrimitives: AnyPrimitive[] = [];
   /** 底面外露边线对应的裁剪后底面几何缓存（材质级重建边线宽度时复用，零 turf） */
   private _bottomOutlineFeature: geo.BoundaryFeature | null = null;
   /**
@@ -173,7 +176,7 @@ export class BoundaryRenderer {
     bottom: true,
   };
   /** 各图层图元引用（显隐切换直接改 Primitive.show，零重建） */
-  private readonly _layerPrimitives: Record<BoundaryLayerId, Cesium.Primitive[]> = {
+  private readonly _layerPrimitives: Record<BoundaryLayerId, AnyPrimitive[]> = {
     top: [],
     wall: [],
     bottom: [],
@@ -409,6 +412,8 @@ export class BoundaryRenderer {
         topZ + TOP_OUTLINE_HEIGHT_OFFSET_M,
         this._materials.topOutline,
         config.topOutlineWidthPixels,
+        'top',
+        config.clampToGround,
       );
     }
 
@@ -422,6 +427,7 @@ export class BoundaryRenderer {
             this._materials.bottomEdge,
             config.bottomOutlineWidthPixels,
             'bottom',
+            config.clampToGround,
           )
         : [];
     }
@@ -628,7 +634,7 @@ export class BoundaryRenderer {
   private clearPrimitives(): void {
     while (this._primitives.length > 0) {
       const primitive = this._primitives.pop()!;
-      this._scene.primitives.remove(primitive);
+      this._scene.primitives.remove(primitive as any);
     }
     this._topOutlinePrimitives = [];
     this._bottomOutlinePrimitives = [];
@@ -639,9 +645,9 @@ export class BoundaryRenderer {
   }
 
   /** 从场景与内部登记中移除一组图元（仅轮廓定点重建用，其余图元不动；同步清理图层引用） */
-  private removePrimitives(primitives: Cesium.Primitive[]): void {
+  private removePrimitives(primitives: AnyPrimitive[]): void {
     for (const primitive of primitives) {
-      this._scene.primitives.remove(primitive);
+      this._scene.primitives.remove(primitive as any);
       const index = this._primitives.indexOf(primitive);
       if (index >= 0) this._primitives.splice(index, 1);
       for (const layer of ['top', 'wall', 'bottom'] as const) {
@@ -739,7 +745,7 @@ export class BoundaryRenderer {
       if (bottomFeature) {
         bottomShape = bottomFeature;
         // 底面纯色：alpha 取自 bottomColor 的 AA 位（默认 #123C8CF2 = α0.95）
-        this.addFeaturePolys(bottomFeature, BOTTOM_FACE_HEIGHT_M, this._materials.bottom, false, 'bottom');
+        this.addFeaturePolys(bottomFeature, BOTTOM_FACE_HEIGHT_M, this._materials.bottom, false, 'bottom', config.clampToGround);
         // 仅绘制裁剪后外露底面的边线，避免被上层遮挡的内部边线透出；
         // 颜色 / 宽度由 bottomOutlineColor / bottomOutlineWidthPixels 配置（2026-12-15 升格）
         this._bottomOutlineFeature = bottomFeature;
@@ -749,16 +755,17 @@ export class BoundaryRenderer {
           this._materials.bottomEdge,
           config.bottomOutlineWidthPixels,
           'bottom',
+          config.clampToGround,
         );
       }
     }
 
     // ---- 3. 内部遮罩（面常驻；显隐与颜色由材质 uniform 控制，2026-12-15 改版：颜色可调）----
-    this.addFeaturePolys(baseFeature, INNER_MASK_HEIGHT_M, this._materials.innerMask, true);
+    this.addFeaturePolys(baseFeature, INNER_MASK_HEIGHT_M, this._materials.innerMask, true, undefined, config.clampToGround);
 
     // ---- 3.5 区域内部扫光面（2026-12-14 / v1.1 innerSweep*）：贴地透明扫光带 ----
     //    基色全透明（alpha = gate），关闭时 gate=0 → 完全不可见；与边界扫光同一套亮带几何。
-    this.addFeaturePolys(baseFeature, INNER_SWEEP_HEIGHT_M, this._materials.innerSweep, true);
+    this.addFeaturePolys(baseFeature, INNER_SWEEP_HEIGHT_M, this._materials.innerSweep, true, undefined, config.clampToGround);
 
     // ---- 4. 上层带洞顶面 + 伪墙体（2026-12-16 用户改版：伪墙体用面对象模拟，不是立体几何）----
     if (config.bufferMeters > 0 && bufferedOuter) {
@@ -779,12 +786,12 @@ export class BoundaryRenderer {
               // 外部遮罩用完整偏移缓冲区（实心面）参与并集：墙带是空心墙环，
               // 其外环填充会把缓冲区内部也并进遮罩洞，产生伪洞 / 斜线伪边
               wallShape = shiftedBuffer;
-              this.addFeaturePolys(wallFeature, topZ, this._materials.wall, false, 'wall');
+              this.addFeaturePolys(wallFeature, topZ, this._materials.wall, false, 'wall', config.clampToGround);
             }
           }
 
           // 上层顶部带洞面
-          this.addFeaturePolys(diffRing, topZ, this._materials.top, false, 'top');
+          this.addFeaturePolys(diffRing, topZ, this._materials.top, false, 'top', config.clampToGround);
         }
       } catch (err) {
         console.warn('[cesium-boundary-25d] top-face buffer/difference failed:', err);
@@ -796,7 +803,7 @@ export class BoundaryRenderer {
     if (config.showOuterMask) {
       try {
         const mask = this.buildOuterMaskFeature([topShape, wallShape, bottomShape]);
-        if (mask) this.addFeaturePolys(mask, OUTER_MASK_HEIGHT_M, this._materials.outerMask, true);
+        if (mask) this.addFeaturePolys(mask, OUTER_MASK_HEIGHT_M, this._materials.outerMask, true, undefined, config.clampToGround);
       } catch (err) {
         console.warn('[cesium-boundary-25d] outer mask computation failed:', err);
       }
@@ -810,6 +817,7 @@ export class BoundaryRenderer {
       this._materials.topOutline,
       config.topOutlineWidthPixels,
       'top',
+      config.clampToGround,
     );
   }
 
@@ -829,16 +837,26 @@ export class BoundaryRenderer {
     height: number,
     material: Cesium.Material,
     translucent: boolean,
-  ): Cesium.Primitive | null {
+    clampToGround?: boolean,
+  ): AnyPrimitive | null {
     if (!outerCoords || outerCoords.length < 4) return null;
     const holes = (holeCoordArrays ?? [])
       .filter((hole) => hole && hole.length >= 4)
       .map((hole) => new Cesium.PolygonHierarchy(this.ringToCartesians(hole, height)));
     const geometry = new Cesium.PolygonGeometry({
       polygonHierarchy: new Cesium.PolygonHierarchy(this.ringToCartesians(outerCoords, height), holes),
-      height,
+      height: clampToGround ? undefined : height,
       vertexFormat: Cesium.VertexFormat.ALL,
     });
+
+    if (clampToGround) {
+      return new Cesium.GroundPrimitive({
+        geometryInstances: new Cesium.GeometryInstance({ geometry }),
+        appearance: new Cesium.MaterialAppearance({ material, translucent, closed: false }),
+        asynchronous: false,
+      });
+    }
+
     return new Cesium.Primitive({
       geometryInstances: new Cesium.GeometryInstance({ geometry }),
       appearance: new Cesium.MaterialAppearance({ material, translucent, closed: false }),
@@ -847,7 +865,7 @@ export class BoundaryRenderer {
   }
 
   /** 登记图层图元：按当前显隐状态设置 show，并记入该层引用表（重建后显隐不丢） */
-  private registerLayerPrimitive(layer: BoundaryLayerId, primitive: Cesium.Primitive): void {
+  private registerLayerPrimitive(layer: BoundaryLayerId, primitive: AnyPrimitive): void {
     primitive.show = this._layerVisible[layer];
     this._layerPrimitives[layer].push(primitive);
   }
@@ -859,6 +877,7 @@ export class BoundaryRenderer {
     material: Cesium.Material,
     translucent: boolean,
     layer?: BoundaryLayerId,
+    clampToGround?: boolean,
   ): void {
     if (!feature || !feature.geometry) return;
     for (const polyCoords of geo.featurePolygons(feature)) {
@@ -869,6 +888,7 @@ export class BoundaryRenderer {
         height,
         material,
         translucent,
+        clampToGround,
       );
       if (primitive) {
         this._scene.primitives.add(primitive);
@@ -889,22 +909,39 @@ export class BoundaryRenderer {
     material: Cesium.Material,
     width: number,
     layer?: BoundaryLayerId,
-  ): Cesium.Primitive[] {
-    const created: Cesium.Primitive[] = [];
+    clampToGround?: boolean,
+  ): AnyPrimitive[] {
+    const created: AnyPrimitive[] = [];
     if (!feature || !feature.geometry) return created;
     for (const polyCoords of geo.featurePolygons(feature)) {
       if (!polyCoords || !polyCoords[0] || polyCoords[0].length < 2) continue;
-      const primitive = new Cesium.Primitive({
-        geometryInstances: new Cesium.GeometryInstance({
-          geometry: new Cesium.PolylineGeometry({
-            positions: this.ringToCartesians(polyCoords[0], height),
-            width,
+
+      let primitive: AnyPrimitive;
+      if (clampToGround) {
+        primitive = new Cesium.GroundPolylinePrimitive({
+          geometryInstances: new Cesium.GeometryInstance({
+            geometry: new Cesium.GroundPolylineGeometry({
+              positions: this.ringToCartesians(polyCoords[0], height),
+              width,
+            }),
           }),
-        }),
-        appearance: new Cesium.PolylineMaterialAppearance({ material }),
-        asynchronous: false,
-      });
-      this._scene.primitives.add(primitive);
+          appearance: new Cesium.PolylineMaterialAppearance({ material }),
+          asynchronous: false,
+        });
+      } else {
+        primitive = new Cesium.Primitive({
+          geometryInstances: new Cesium.GeometryInstance({
+            geometry: new Cesium.PolylineGeometry({
+              positions: this.ringToCartesians(polyCoords[0], height),
+              width,
+            }),
+          }),
+          appearance: new Cesium.PolylineMaterialAppearance({ material }),
+          asynchronous: false,
+        });
+      }
+
+      this._scene.primitives.add(primitive as any);
       this._primitives.push(primitive);
       if (layer) this.registerLayerPrimitive(layer, primitive);
       created.push(primitive);
