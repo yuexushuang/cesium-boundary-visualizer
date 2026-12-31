@@ -449,6 +449,7 @@ type EffectConfigPatch = Partial<EffectConfig>;
 | `innerSweepLineWidth` | `number` | `1` | `0.25` ~ `5`，步长 `0.25` | 内部扫光边线宽度倍率（×） |
 | `innerSweepSpeedMultiplier` | `number` | `1` | `0.1` ~ `20`，步长 `0.1` | 内部扫光速度倍率（×） |
 | `innerSweepPlaying` | `boolean` | `true` | `true` / `false` | 内部扫光播放状态 |
+| `clampToGround` | `boolean` | `false` | `true` / `false` | 是否贴地表达（适用于有地形场景） |
 
 #### `validateEffectConfig(raw)`
 
